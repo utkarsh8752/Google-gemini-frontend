@@ -116,7 +116,7 @@ function App() {
     } catch (error) {
       setChat([
         ...newChat,
-        { sender: "bot", text: "✖ Error connecting to Gemini" },
+        { sender: "bot", text: "✖ Error connecting to NEXA AI" },
       ]);
       console.error(error);
     } finally {
@@ -132,12 +132,18 @@ function App() {
       <div className="chat-container">
         {/* Header */}
         <div className="header">
-          <h2>✨ Gemini AI Chatbot</h2>
-          <p className="description">
-            Ask anything and get instant AI-powered responses using Google
-            Gemini. This chat app helps you learn, explore ideas, and solve
-            problems quickly.
-          </p>
+          <div className="brand">
+            <div className="brand-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" role="img">
+                <path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8L12 2zm6 12l.9 2.1L21 17l-2.1.9L18 20l-.9-2.1L15 17l2.1-.9L18 14z" />
+              </svg>
+            </div>
+            <div className="brand-copy">
+              <h2>NEXA AI</h2>
+              <p>Your Smart AI Assistant</p>
+            </div>
+          </div>
+          <span className="online-status"><span></span>Online</span>
         </div>
 
         {!isAuthenticated ? (
@@ -190,6 +196,7 @@ function App() {
                   ? "Login to chat"
                   : "Create account"}
             </button>
+            <div className="powered-by auth-powered">Powered by <strong>Google Gemini</strong></div>
           </div>
         ) : (
           <>
@@ -227,7 +234,10 @@ function App() {
             <div className="chat-box">
               {chat.length === 0 && (
                 <div className="welcome">
-                  <p>👋 Welcome! Start a conversation with Gemini AI.</p>
+                  <div className="welcome-greeting">Hello! <span>👋</span></div>
+                  <p>
+                    I'm Nexa, your personal AI assistant. Ask me anything and let's explore ideas together.
+                  </p>
                 </div>
               )}
 
@@ -238,7 +248,7 @@ function App() {
               ))}
 
               {loading && (
-                <div className="message bot typing">Gemini is typing...</div>
+                <div className="message bot typing">Nexa is typing...</div>
               )}
             </div>
 
@@ -247,13 +257,14 @@ function App() {
               <input
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder="Type your message..."
+                placeholder="Ask Nexa anything..."
                 onKeyDown={(e) => e.key === "Enter" && sendMessage()}
               />
-              <button onClick={sendMessage} disabled={loading}>
+              <button onClick={sendMessage} disabled={loading} aria-label="Send message">
                 ➤
               </button>
             </div>
+            <div className="powered-by">Powered by <strong>Google Gemini</strong></div>
           </>
         )}
       </div>
