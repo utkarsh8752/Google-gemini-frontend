@@ -12,6 +12,7 @@ function App() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [token, setToken] = useState(localStorage.getItem("token") || "");
   const [user, setUser] = useState(null);
 
@@ -69,6 +70,11 @@ function App() {
   };
 
   const handleAuth = async (mode) => {
+    if (mode === "register" && password !== confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+
     setAuthLoading(true);
     setError("");
     try {
@@ -84,6 +90,7 @@ function App() {
       setName("");
       setEmail("");
       setPassword("");
+      setConfirmPassword("");
       await fetchHistory();
     } catch (err) {
       const msg =
@@ -176,11 +183,19 @@ function App() {
           <main className="auth-screen">
             <div className="auth-heading">
               <div className="auth-spark" aria-hidden="true">✦</div>
-              <h1>{forgotMode ? "Reset your password" : "Welcome Back!"}</h1>
+              <h1>
+                {forgotMode
+                  ? "Reset your password"
+                  : authMode === "register"
+                    ? "Create Your Account"
+                    : "Welcome Back!"}
+              </h1>
               <p>
                 {forgotMode
                   ? "Enter your email and we'll help you regain access"
-                  : "Sign in to continue to your AI workspace"}
+                  : authMode === "register"
+                    ? "Join NEXA AI and start your AI journey today."
+                    : "Sign in to continue to your AI workspace"}
               </p>
             </div>
 
@@ -194,6 +209,8 @@ function App() {
                     className={authMode === "login" ? "tab active" : "tab"}
                     onClick={() => {
                       setAuthMode("login");
+                      setForgotMode(false);
+                      setConfirmPassword("");
                       setError("");
                       setAuthSuccess("");
                     }}
@@ -207,6 +224,7 @@ function App() {
                     className={authMode === "register" ? "tab active" : "tab"}
                     onClick={() => {
                       setAuthMode("register");
+                      setForgotMode(false);
                       setError("");
                       setAuthSuccess("");
                     }}
@@ -246,6 +264,7 @@ function App() {
                     type="button"
                     onClick={() => {
                       setForgotMode(false);
+                      setAuthMode("login");
                       setError("");
                       setAuthSuccess("");
                     }}
@@ -312,6 +331,23 @@ function App() {
                     </button>
                   </div>
 
+                  {authMode === "register" && (
+                    <>
+                      <label className="field-label" htmlFor="confirm-password">Confirm password</label>
+                      <div className="input-wrap">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 9V7a5 5 0 0 0-10 0v2H5v12h14V9h-2zm-8-2a3 3 0 0 1 6 0v2H9V7zm8 12H7v-8h10v8zm-6-6h2v4h-2v-4z" /></svg>
+                        <input
+                          id="confirm-password"
+                          className="auth-input"
+                          type={showPassword ? "text" : "password"}
+                          placeholder="Confirm your password"
+                          value={confirmPassword}
+                          onChange={(e) => setConfirmPassword(e.target.value)}
+                        />
+                      </div>
+                    </>
+                  )}
+
                   {authMode === "login" && (
                     <button
                       type="button"
@@ -332,8 +368,8 @@ function App() {
                     {authLoading
                       ? "Please wait..."
                       : authMode === "login"
-                        ? "Login"
-                        : "Create account"}
+                        ? "Login to Chat"
+                        : "Create Account"}
                   </button>
                 </form>
               )}
