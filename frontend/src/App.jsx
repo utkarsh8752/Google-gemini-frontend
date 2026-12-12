@@ -20,6 +20,9 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [authLoading, setAuthLoading] = useState(false);
   const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [forgotMode, setForgotMode] = useState(false);
+  const [authSuccess, setAuthSuccess] = useState("");
 
   const client = useMemo(
     () =>
@@ -125,6 +128,29 @@ function App() {
     }
   };
 
+  const handleForgotPassword = async () => {
+    if (!email.trim()) {
+      setError("Please enter your email address.");
+      setAuthSuccess("");
+      return;
+    }
+
+    setAuthLoading(true);
+    setError("");
+    setAuthSuccess("");
+    try {
+      await axios.post(`${API_URL}/auth/forgot-password`, { email });
+      setAuthSuccess("Password reset instructions have been sent to your email.");
+    } catch (err) {
+      setError(
+        err.response?.data?.error ||
+        "Unable to request a password reset right now. Please try again."
+      );
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
   const isAuthenticated = Boolean(user && token);
 
   return (
@@ -147,57 +173,174 @@ function App() {
         </div>
 
         {!isAuthenticated ? (
-          <div className="auth-card">
-            <div className="auth-tabs">
-              <button
-                className={authMode === "login" ? "tab active" : "tab"}
-                onClick={() => setAuthMode("login")}
-              >
-                Login
-              </button>
-              <button
-                className={authMode === "register" ? "tab active" : "tab"}
-                onClick={() => setAuthMode("register")}
-              >
-                Register
-              </button>
+          <main className="auth-screen">
+            <div className="auth-heading">
+              <div className="auth-spark" aria-hidden="true">✦</div>
+              <h1>{forgotMode ? "Reset your password" : "Welcome Back!"}</h1>
+              <p>
+                {forgotMode
+                  ? "Enter your email and we'll help you regain access"
+                  : "Sign in to continue to your AI workspace"}
+              </p>
             </div>
-            {authMode === "register" && (
-              <input
-                className="auth-input"
-                placeholder="Full name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            )}
-            <input
-              className="auth-input"
-              type="email"
-              placeholder="Email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-            <input
-              className="auth-input"
-              type="password"
-              placeholder="Password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-            {error && <div className="error">{error}</div>}
-            <button
-              className="auth-btn"
-              onClick={() => handleAuth(authMode)}
-              disabled={authLoading}
-            >
-              {authLoading
-                ? "Please wait..."
-                : authMode === "login"
-                  ? "Login to chat"
-                  : "Create account"}
-            </button>
+
+            <div className="auth-card">
+              {!forgotMode && (
+                <div className="auth-tabs" role="tablist">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={authMode === "login"}
+                    className={authMode === "login" ? "tab active" : "tab"}
+                    onClick={() => {
+                      setAuthMode("login");
+                      setError("");
+                      setAuthSuccess("");
+                    }}
+                  >
+                    Login
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={authMode === "register"}
+                    className={authMode === "register" ? "tab active" : "tab"}
+                    onClick={() => {
+                      setAuthMode("register");
+                      setError("");
+                      setAuthSuccess("");
+                    }}
+                  >
+                    Register
+                  </button>
+                </div>
+              )}
+
+              {forgotMode ? (
+                <form
+                  className="auth-form"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    handleForgotPassword();
+                  }}
+                >
+                  <label className="field-label" htmlFor="reset-email">Email address</label>
+                  <div className="input-wrap">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3V5zm2 2v.5l7 5.25 7-5.25V7H5zm14 10V10l-7 5.25L5 10v7h14z" /></svg>
+                    <input
+                      id="reset-email"
+                      className="auth-input"
+                      type="email"
+                      placeholder="name@example.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                    />
+                  </div>
+                  {error && <div className="error">{error}</div>}
+                  {authSuccess && <div className="success">{authSuccess}</div>}
+                  <button className="auth-btn" type="submit" disabled={authLoading}>
+                    {authLoading ? "Sending..." : "Send reset link"}
+                  </button>
+                  <button
+                    className="back-link"
+                    type="button"
+                    onClick={() => {
+                      setForgotMode(false);
+                      setError("");
+                      setAuthSuccess("");
+                    }}
+                  >
+                    ← Back to login
+                  </button>
+                </form>
+              ) : (
+                <form
+                  className="auth-form"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    handleAuth(authMode);
+                  }}
+                >
+                  {authMode === "register" && (
+                    <>
+                      <label className="field-label" htmlFor="full-name">Full name</label>
+                      <div className="input-wrap">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0-8c1.65 0 3 1.35 3 3s-1.35 3-3 3-3-1.35-3-3 1.35-3 3-3zm0 10c-4.42 0-8 2.24-8 5v3h16v-3c0-2.76-3.58-5-8-5zm-6 5.5c.35-1.32 2.9-2.5 6-2.5s5.65 1.18 6 2.5H6z" /></svg>
+                        <input
+                          id="full-name"
+                          className="auth-input"
+                          type="text"
+                          placeholder="Enter your full name"
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                        />
+                      </div>
+                    </>
+                  )}
+
+                  <label className="field-label" htmlFor="email">Email address</label>
+                  <div className="input-wrap">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3V5zm2 2v.5l7 5.25 7-5.25V7H5zm14 10V10l-7 5.25L5 10v7h14z" /></svg>
+                    <input
+                      id="email"
+                      className="auth-input"
+                      type="email"
+                      placeholder="name@example.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                    />
+                  </div>
+
+                  <label className="field-label" htmlFor="password">Password</label>
+                  <div className="input-wrap">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 9V7a5 5 0 0 0-10 0v2H5v12h14V9h-2zm-8-2a3 3 0 0 1 6 0v2H9V7zm8 12H7v-8h10v8zm-6-6h2v4h-2v-4z" /></svg>
+                    <input
+                      id="password"
+                      className="auth-input"
+                      type={showPassword ? "text" : "password"}
+                      placeholder="Enter your password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      className="password-toggle"
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      onClick={() => setShowPassword((current) => !current)}
+                    >
+                      {showPassword ? "Hide" : "Show"}
+                    </button>
+                  </div>
+
+                  {authMode === "login" && (
+                    <button
+                      type="button"
+                      className="forgot-link"
+                      onClick={() => {
+                        setForgotMode(true);
+                        setError("");
+                        setAuthSuccess("");
+                      }}
+                    >
+                      Forgot password?
+                    </button>
+                  )}
+
+                  {error && <div className="error">{error}</div>}
+                  {authSuccess && <div className="success">{authSuccess}</div>}
+                  <button className="auth-btn" type="submit" disabled={authLoading}>
+                    {authLoading
+                      ? "Please wait..."
+                      : authMode === "login"
+                        ? "Login"
+                        : "Create account"}
+                  </button>
+                </form>
+              )}
+            </div>
+
             <div className="powered-by auth-powered">Powered by <strong>Google Gemini</strong></div>
-          </div>
+          </main>
         ) : (
           <>
             <div className="top-row">
